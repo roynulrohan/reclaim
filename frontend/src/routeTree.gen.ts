@@ -16,6 +16,7 @@ import { Route as AuthenticatedCategoriesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFoundItemsRouteImport } from './routes/_authenticated/found-items'
 import { Route as AuthenticatedInquiriesRouteImport } from './routes/_authenticated/inquiries'
+import { Route as AuthenticatedLocationsRouteImport } from './routes/_authenticated/locations'
 import { Route as AuthenticatedReturnsRouteImport } from './routes/_authenticated/returns'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
@@ -54,6 +55,11 @@ const AuthenticatedInquiriesRoute = AuthenticatedInquiriesRouteImport.update({
   path: '/inquiries',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLocationsRoute = AuthenticatedLocationsRouteImport.update({
+  id: '/locations',
+  path: '/locations',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedReturnsRoute = AuthenticatedReturnsRouteImport.update({
   id: '/returns',
   path: '/returns',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/found-items': typeof AuthenticatedFoundItemsRoute
   '/inquiries': typeof AuthenticatedInquiriesRoute
+  '/locations': typeof AuthenticatedLocationsRoute
   '/returns': typeof AuthenticatedReturnsRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/about': typeof PublicAboutRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/found-items': typeof AuthenticatedFoundItemsRoute
   '/inquiries': typeof AuthenticatedInquiriesRoute
+  '/locations': typeof AuthenticatedLocationsRoute
   '/returns': typeof AuthenticatedReturnsRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/about': typeof PublicAboutRoute
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/found-items': typeof AuthenticatedFoundItemsRoute
   '/_authenticated/inquiries': typeof AuthenticatedInquiriesRoute
+  '/_authenticated/locations': typeof AuthenticatedLocationsRoute
   '/_authenticated/returns': typeof AuthenticatedReturnsRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_public/about': typeof PublicAboutRoute
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/found-items'
     | '/inquiries'
+    | '/locations'
     | '/returns'
     | '/staff'
     | '/about'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/found-items'
     | '/inquiries'
+    | '/locations'
     | '/returns'
     | '/staff'
     | '/about'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/found-items'
     | '/_authenticated/inquiries'
+    | '/_authenticated/locations'
     | '/_authenticated/returns'
     | '/_authenticated/staff'
     | '/_public/about'
@@ -206,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInquiriesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/locations': {
+      id: '/_authenticated/locations'
+      path: '/locations'
+      fullPath: '/locations'
+      preLoaderRoute: typeof AuthenticatedLocationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/returns': {
       id: '/_authenticated/returns'
       path: '/returns'
@@ -242,6 +261,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFoundItemsRoute: typeof AuthenticatedFoundItemsRoute
   AuthenticatedInquiriesRoute: typeof AuthenticatedInquiriesRoute
+  AuthenticatedLocationsRoute: typeof AuthenticatedLocationsRoute
   AuthenticatedReturnsRoute: typeof AuthenticatedReturnsRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
 }
@@ -251,6 +271,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFoundItemsRoute: AuthenticatedFoundItemsRoute,
   AuthenticatedInquiriesRoute: AuthenticatedInquiriesRoute,
+  AuthenticatedLocationsRoute: AuthenticatedLocationsRoute,
   AuthenticatedReturnsRoute: AuthenticatedReturnsRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
 }
