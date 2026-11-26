@@ -24,8 +24,8 @@ const PublicLayout = () => {
                         </Link>
                         {isAuthenticated ? (
                             <>
-                                <Link to='/dashboard' className={buttonVariants({ size: 'sm', className: 'mx-2' })}>
-                                    Dashboard
+                                <Link to='/found-items' className={buttonVariants({ size: 'sm', className: 'mx-2' })}>
+                                    Open Reclaim
                                 </Link>
                                 <ProfileDropdown />
                             </>

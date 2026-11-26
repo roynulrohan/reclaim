@@ -12,7 +12,7 @@ export function PageHeader({ title }: { title: string }) {
                 <Breadcrumb>
                     <BreadcrumbList>
                         <BreadcrumbItem className='hidden md:block'>
-                            <BreadcrumbLink render={<Link to='/dashboard' />}>Reclaim</BreadcrumbLink>
+                            <BreadcrumbLink render={<Link to='/found-items' />}>Reclaim</BreadcrumbLink>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator className='hidden md:block' />
                         <BreadcrumbItem>

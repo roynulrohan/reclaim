@@ -109,7 +109,7 @@ export const Route = createFileRoute('/_authenticated/staff')({
     },
     beforeLoad: ({ context }) => {
         if (context.auth.user?.role !== 'ADMIN') {
-            throw redirect({ to: '/dashboard' });
+            throw redirect({ to: '/found-items' });
         }
     },
     loaderDeps: ({ search }) => ({ page: search.page }),

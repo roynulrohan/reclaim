@@ -7,7 +7,7 @@ import { buttonVariants } from '@/components/ui/button';
 // Validate redirect target to prevent open redirect attacks.
 function sanitizeRedirect(url: unknown): string {
     if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) {
-        return '/dashboard';
+        return '/found-items';
     }
     return url;
 }

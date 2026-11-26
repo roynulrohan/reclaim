@@ -1,5 +1,5 @@
 import { Link, useMatchRoute, type LinkProps } from '@tanstack/react-router';
-import { ClipboardListIcon, HandshakeIcon, LayoutDashboardIcon, MapPinIcon, PackageSearchIcon, TagIcon, UsersIcon, type LucideIcon } from 'lucide-react';
+import { ClipboardListIcon, HandshakeIcon, MapPinIcon, PackageSearchIcon, TagIcon, UsersIcon, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/auth';
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 
@@ -10,7 +10,6 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-    { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboardIcon },
     { title: 'Found items', to: '/found-items', icon: PackageSearchIcon },
     { title: 'Inquiries', to: '/inquiries', icon: ClipboardListIcon },
     { title: 'Returns', to: '/returns', icon: HandshakeIcon },

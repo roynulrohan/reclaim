@@ -23,7 +23,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
             <DialogContent className='sm:max-w-sm'>
                 <DialogHeader>
                     <DialogTitle>Log out?</DialogTitle>
-                    <DialogDescription>You'll need to log in again to get back to the dashboard.</DialogDescription>
+                    <DialogDescription>You'll need to log in again to use Reclaim.</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
