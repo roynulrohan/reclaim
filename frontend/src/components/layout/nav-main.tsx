@@ -1,5 +1,6 @@
 import { Link, useMatchRoute, type LinkProps } from '@tanstack/react-router';
-import { ClipboardListIcon, HandshakeIcon, LayoutDashboardIcon, PackageSearchIcon, type LucideIcon } from 'lucide-react';
+import { ClipboardListIcon, HandshakeIcon, LayoutDashboardIcon, PackageSearchIcon, UsersIcon, type LucideIcon } from 'lucide-react';
+import { useAuth } from '@/auth';
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 
 interface NavItem {
@@ -15,14 +16,16 @@ const navItems: NavItem[] = [
     { title: 'Returns', to: '/returns', icon: HandshakeIcon },
 ];
 
-export function NavMain() {
+const adminItems: NavItem[] = [{ title: 'Staff accounts', to: '/staff', icon: UsersIcon }];
+
+function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
     const matchRoute = useMatchRoute();
 
     return (
         <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarMenu>
-                {navItems.map((item) => (
+                {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton render={<Link to={item.to} />} isActive={!!matchRoute({ to: item.to })} tooltip={item.title}>
                             <item.icon />
@@ -32,5 +35,16 @@ export function NavMain() {
                 ))}
             </SidebarMenu>
         </SidebarGroup>
+    );
+}
+
+export function NavMain() {
+    const { user } = useAuth();
+
+    return (
+        <>
+            <NavGroup label='Records' items={navItems} />
+            {user?.role === 'ADMIN' && <NavGroup label='Admin' items={adminItems} />}
+        </>
     );
 }

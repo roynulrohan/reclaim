@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { AxiosError } from 'axios';
 import { cn } from 'cn';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { errorMessage } from '@/lib/api';
 
 export function LoginForm({
     className,
@@ -24,11 +24,7 @@ export function LoginForm({
         try {
             await onLogin(String(form.get('username')), String(form.get('password')));
         } catch (err) {
-            let message = 'Something went wrong!';
-            if (err instanceof AxiosError && typeof err.response?.data?.detail === 'string') {
-                message = err.response.data.detail;
-            }
-            setError(message);
+            setError(errorMessage(err));
         } finally {
             setIsPending(false);
         }

@@ -7,6 +7,8 @@ export interface User {
     id: number;
     username: string;
     role: Role;
+    enabled: boolean;
+    createdAt: string;
 }
 
 interface LoginResponse {

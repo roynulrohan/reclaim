@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 
 export const TOKEN_KEY = 'reclaim-token';
 
@@ -13,3 +13,21 @@ api.interceptors.request.use((config) => {
     }
     return config;
 });
+
+// Matches Spring Data's PagedModel
+export interface Page<T> {
+    content: T[];
+    page: {
+        size: number;
+        number: number;
+        totalElements: number;
+        totalPages: number;
+    };
+}
+
+export function errorMessage(error: unknown) {
+    if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
+        return error.response.data.detail;
+    }
+    return 'Something went wrong!';
+}
