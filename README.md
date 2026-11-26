@@ -10,14 +10,27 @@
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 
-Reclaim is an internal lost and found system for organizations like schools, hotels and businesses. Staff log found items, record lost-item inquiries, match the two and track returns.
+Reclaim is an internal lost and found system for organizations like schools, hotels and businesses. Staff log found items, record lost-item inquiries and match the two. Tracking returns is planned for Sprint 4.
 
 The repo has two parts:
 
 - `frontend/` is the website (React, TypeScript, Vite)
 - `backend/` is the API (Java, Spring Boot, PostgreSQL)
 
-## 🛠️ What you need
+## What it does so far
+
+After Sprint 3, logged-in staff can:
+
+- add and rename categories and locations (under Settings in the sidebar)
+- record found items and search them by description, category, location found, date found and status
+- record inquiries from people who lost something, and filter them by status
+- link a found item to an inquiry as a possible match, or clear the match with a note
+
+Admins can also create, edit and disable staff accounts.
+
+Still to come: recording returns (the Returns page is a placeholder for now) and deploying the app.
+
+## What you need
 
 Install these first:
 
@@ -30,14 +43,14 @@ Install these first:
 
 Commands are written for macOS, Linux and Git Bash. Where PowerShell is different, the PowerShell version comes right after.
 
-## 💡 Recommended setup
+## Recommended setup
 
 Not required, but this is the smoothest way to work on the project:
 
 - **VS Code on the repo root** (`reclaim/`) for frontend coding and Git. Run the frontend from VS Code's terminal inside `frontend/`.
 - **IntelliJ IDEA on the `backend/` folder only** for Spring Boot coding. Opening just this folder lets IntelliJ pick up the Maven project and your `backend/.env`.
 
-## 🚀 Getting started
+## Getting started
 
 ### 1. Get the code
 
@@ -124,7 +137,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>, click **Log in** and use the admin username and password from `backend/.env`. 🎉
+Open <http://localhost:5173>, click **Log in** and use the admin username and password from `backend/.env`. After logging in you land on the Found items page.
 
 ## Everyday commands
 
@@ -153,18 +166,27 @@ Open <http://localhost:5173>, click **Log in** and use the admin username and pa
 backend/src/main/
 ├── java/com/reclaim/backend/
 │   ├── auth/        login and the current-user endpoint
+│   ├── category/    item categories
 │   ├── config/      security, JWT and CORS settings
-│   └── user/        the User entity, repository and first-admin setup
+│   ├── founditem/   found items and the search filters
+│   ├── inquiry/     lost-item inquiries and possible matches
+│   ├── location/    places where items are found or stored
+│   └── user/        staff accounts and first-admin setup
 └── resources/
     ├── application.properties
-    └── db/migration/    database changes (Flyway)
+    └── db/migration/    Flyway migrations (V1, V2, ...)
 
 frontend/src/
 ├── routes/          one file per page (TanStack Router)
-├── components/      our components, plus shadcn/ui components in ui/
-├── lib/api.ts       axios setup for calling the backend
+├── components/
+│   ├── categories/ ... staff/   dialogs and filters for each page
+│   ├── layout/      sidebar, navigation and page header
+│   └── ui/          shadcn/ui components
+├── lib/api.ts       axios setup and the API response types
 └── auth.tsx         who is logged in
 ```
+
+The `category`, `founditem`, `inquiry`, `location` and `user` packages each have an entity, a repository, a service, a controller, and request and response records.
 
 ### Logging in
 
@@ -182,7 +204,12 @@ The frontend uses **file-based routing** from TanStack Router. Instead of listin
 | `routes/_public/index.tsx` | `/` |
 | `routes/_public/about.tsx` | `/about` |
 | `routes/login.tsx` | `/login` |
-| `routes/_authenticated/dashboard.tsx` | `/dashboard` |
+| `routes/_authenticated/found-items.tsx` | `/found-items` |
+| `routes/_authenticated/inquiries.tsx` | `/inquiries` |
+| `routes/_authenticated/returns.tsx` | `/returns` |
+| `routes/_authenticated/categories.tsx` | `/categories` |
+| `routes/_authenticated/locations.tsx` | `/locations` |
+| `routes/_authenticated/staff.tsx` | `/staff` (admins only) |
 
 Names that start with `_` are layouts. They wrap the pages inside them but don't show up in the URL:
 
@@ -191,16 +218,53 @@ Names that start with `_` are layouts. They wrap the pages inside them but don't
 
 TanStack Router builds `src/routeTree.gen.ts` from these files automatically while `npm run dev` is running, so never edit that file by hand.
 
-To add a dashboard page, create a file in `_authenticated/` and add it to the sidebar list in `components/layout/nav-main.tsx`.
+To add a page for logged-in users, create a file in `_authenticated/` and add it to the sidebar list in `components/layout/nav-main.tsx`.
+
+The staff data pages (found items, inquiries, categories, locations and staff) load their data in the route's `loader`. On the paged pages, the page number and filters are kept in the URL search params. After a dialog saves something, it calls `router.invalidate()` so the page loads the new data.
+
+### API endpoints
+
+Every endpoint except login needs the token in an `Authorization: Bearer <token>` header. In the Who column, "Staff" means any logged-in user and "Admin" means admins only.
+
+| Method | Path | Who | What it does |
+| --- | --- | --- | --- |
+| POST | `/api/auth/login` | Anyone | Checks the username and password and returns a JWT |
+| GET | `/api/auth/me` | Staff | Returns the logged-in user |
+| GET | `/api/users` | Admin | Lists staff accounts (paged) |
+| POST | `/api/users` | Admin | Creates a staff account |
+| PUT | `/api/users/{id}` | Admin | Changes the username, role or password (not your own role) |
+| POST | `/api/users/{id}/disable` | Admin | Disables an account (not your own) |
+| GET | `/api/categories` | Staff | Lists categories |
+| POST | `/api/categories` | Staff | Adds a category |
+| PUT | `/api/categories/{id}` | Staff | Renames a category |
+| GET | `/api/locations` | Staff | Lists locations |
+| POST | `/api/locations` | Staff | Adds a location |
+| PUT | `/api/locations/{id}` | Staff | Renames a location |
+| GET | `/api/found-items` | Staff | Searches found items, newest first (paged). Filters: `description`, `categoryId`, `locationId`, `dateFrom`, `dateTo`, `status` |
+| POST | `/api/found-items` | Staff | Records a found item |
+| PUT | `/api/found-items/{id}` | Staff | Updates a found item |
+| GET | `/api/inquiries` | Staff | Lists inquiries, newest first (paged). Filter: `status` |
+| POST | `/api/inquiries` | Staff | Records an inquiry |
+| PUT | `/api/inquiries/{id}` | Staff | Updates an inquiry |
+| POST | `/api/inquiries/{id}/link` | Staff | Links a found item as the possible match, with `{ "itemId": 1 }` |
+| POST | `/api/inquiries/{id}/clear` | Staff | Removes the possible match. Send `{}` without a note, or `{ "note": "..." }` to add one |
+
+Paged lists take `page` (starting at 0), `size` and `sort` in the query string, and return the rows in `content` with the totals in `page`.
 
 ### Database changes
 
-Tables are managed by Flyway using the SQL files in `backend/src/main/resources/db/migration/`. To change the database, add a new file with the next number, like `V2__create_items.sql`.
+Tables are managed by Flyway using the SQL files in `backend/src/main/resources/db/migration/`. To change the database, add a new file with the next number, like `V8__create_returns.sql`.
 
 > [!WARNING]
 > Never edit a migration that has already run, not even to reformat it. The backend will refuse to start. Always add a new file instead.
 
-## 🧯 Common problems
+### Tests
+
+The backend tests are integration tests in `backend/src/test/`, one class per controller. They start the app with `@SpringBootTest`, send requests with `MockMvcTester` and use the PostgreSQL database from your `backend/.env`. Each of these classes is `@Transactional`, so every test's changes are rolled back afterwards. Starting the tests still runs the migrations, and creates the first admin if the users table is empty.
+
+To run them, make sure PostgreSQL is running, then run `./mvnw test` in `backend/` (PowerShell: `.\mvnw.cmd test`). In IntelliJ you can also right-click the `src/test/java` folder and pick **Run**.
+
+## Common problems
 
 **`'url' must start with "jdbc"`** when starting the backend
 The backend can't find your `.env`. Check that `backend/.env` exists and that you opened the `backend` folder in IntelliJ, not the whole repo.
@@ -217,7 +281,7 @@ Make sure the backend is running and `frontend/.env` exists.
 **`Port 8080 was already in use`**
 Another copy of the backend is already running. Stop it first.
 
-## 📚 References
+## References
 
 These are the docs and examples this project follows.
 
@@ -232,6 +296,10 @@ These are the docs and examples this project follows.
 - [Spring Security: CORS](https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html)
 - [Spring Security samples: JWT login](https://github.com/spring-projects/spring-security-samples/tree/main/servlet/spring-boot/java/jwt/login)
 - [Spring Data JPA reference](https://docs.spring.io/spring-data/jpa/reference/)
+- [Spring Data JPA: Specifications](https://docs.spring.io/spring-data/jpa/reference/jpa/specifications.html) (found item search filters)
+- [Spring Data: Web support](https://docs.spring.io/spring-data/jpa/reference/repositories/core-extensions.html#core.web) (`Pageable` and `PagedModel`)
+- [Spring Framework: MockMvcTester](https://docs.spring.io/spring-framework/reference/testing/mockmvc/assertj.html)
+- [Spring Java Format](https://github.com/spring-io/spring-javaformat)
 - [Flyway documentation](https://documentation.red-gate.com/flyway)
 - [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 
@@ -242,7 +310,10 @@ These are the docs and examples this project follows.
 - [TanStack Router: File-based routing](https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing)
 - [TanStack Router: Authenticated routes](https://tanstack.com/router/latest/docs/framework/react/guide/authenticated-routes)
 - [TanStack Router: Router context](https://tanstack.com/router/latest/docs/framework/react/guide/router-context)
+- [TanStack Router: Data loading](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading)
+- [TanStack Router: Data mutations](https://tanstack.com/router/latest/docs/framework/react/guide/data-mutations)
 - [shadcn/ui: Vite installation](https://ui.shadcn.com/docs/installation/vite)
+- [shadcn/ui: Table](https://ui.shadcn.com/docs/components/base/table) and [Select](https://ui.shadcn.com/docs/components/base/select)
 - [shadcn/ui blocks](https://ui.shadcn.com/blocks) (login-01, sidebar-07)
 - [shadcn-admin](https://github.com/satnaing/shadcn-admin) (layout and structure)
 - [Base UI](https://base-ui.com/)
