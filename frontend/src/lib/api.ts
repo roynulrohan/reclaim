@@ -25,6 +25,11 @@ export interface Page<T> {
     };
 }
 
+export interface Category {
+    id: number;
+    name: string;
+}
+
 export function errorMessage(error: unknown) {
     if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
         return error.response.data.detail;

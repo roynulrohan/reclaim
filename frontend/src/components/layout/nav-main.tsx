@@ -1,5 +1,5 @@
 import { Link, useMatchRoute, type LinkProps } from '@tanstack/react-router';
-import { ClipboardListIcon, HandshakeIcon, LayoutDashboardIcon, PackageSearchIcon, UsersIcon, type LucideIcon } from 'lucide-react';
+import { ClipboardListIcon, HandshakeIcon, LayoutDashboardIcon, PackageSearchIcon, TagIcon, UsersIcon, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/auth';
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 
@@ -15,6 +15,8 @@ const navItems: NavItem[] = [
     { title: 'Inquiries', to: '/inquiries', icon: ClipboardListIcon },
     { title: 'Returns', to: '/returns', icon: HandshakeIcon },
 ];
+
+const settingsItems: NavItem[] = [{ title: 'Categories', to: '/categories', icon: TagIcon }];
 
 const adminItems: NavItem[] = [{ title: 'Staff accounts', to: '/staff', icon: UsersIcon }];
 
@@ -44,6 +46,7 @@ export function NavMain() {
     return (
         <>
             <NavGroup label='Records' items={navItems} />
+            <NavGroup label='Settings' items={settingsItems} />
             {user?.role === 'ADMIN' && <NavGroup label='Admin' items={adminItems} />}
         </>
     );
