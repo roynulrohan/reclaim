@@ -105,6 +105,16 @@ class UserControllerTests {
 	}
 
 	@Test
+	void disabledAdminTokenIsRejected() {
+		String token = bearer(admin);
+		admin.disable();
+		userRepository.saveAndFlush(admin);
+
+		assertThat(mvc.get().uri("/api/users").header(HttpHeaders.AUTHORIZATION, token))
+			.hasStatus(HttpStatus.UNAUTHORIZED);
+	}
+
+	@Test
 	void duplicateUsernameIsRejected() {
 		assertThat(mvc.post()
 			.uri("/api/users")
