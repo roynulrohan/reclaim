@@ -143,6 +143,7 @@ Open <http://localhost:5173>, click **Log in** and use the admin username and pa
 | --- | --- | --- |
 | `./mvnw spring-boot:run` | `.\mvnw.cmd spring-boot:run` | Starts the API at localhost:8080 |
 | `./mvnw test` | `.\mvnw.cmd test` | Runs the tests (uses the database in your `.env`) |
+| `./mvnw spring-javaformat:apply` | `.\mvnw.cmd spring-javaformat:apply` | Formats the Java code with Spring Java Format |
 
 ## How it works
 

@@ -22,60 +22,52 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 class AuthControllerTests {
 
-    @Autowired
-    private MockMvcTester mvc;
+	@Autowired
+	private MockMvcTester mvc;
 
-    @Autowired
-    private UserRepository userRepository;
+	@Autowired
+	private UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private TokenService tokenService;
+	@Autowired
+	private TokenService tokenService;
 
-    private User testUser;
+	private User testUser;
 
-    @BeforeEach
-    void createTestUser() {
-        testUser = userRepository.save(new User("test-staff", passwordEncoder.encode("correct-password"), Role.STAFF));
-    }
+	@BeforeEach
+	void createTestUser() {
+		testUser = userRepository.save(new User("test-staff", passwordEncoder.encode("correct-password"), Role.STAFF));
+	}
 
-    @Test
-    void loginWithCorrectPasswordReturnsTokenAndUser() {
-        assertThat(mvc.post().uri("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        { "username": "test-staff", "password": "correct-password" }
-                        """))
-                .hasStatusOk()
-                .bodyJson()
-                .extractingPath("$.user.username").isEqualTo("test-staff");
-    }
+	@Test
+	void loginWithCorrectPasswordReturnsTokenAndUser() {
+		assertThat(mvc.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+				{ "username": "test-staff", "password": "correct-password" }
+				""")).hasStatusOk().bodyJson().extractingPath("$.user.username").isEqualTo("test-staff");
+	}
 
-    @Test
-    void loginWithWrongPasswordIsRejected() {
-        assertThat(mvc.post().uri("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        { "username": "test-staff", "password": "wrong-password" }
-                        """))
-                .hasStatus(HttpStatus.UNAUTHORIZED);
-    }
+	@Test
+	void loginWithWrongPasswordIsRejected() {
+		assertThat(mvc.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+				{ "username": "test-staff", "password": "wrong-password" }
+				""")).hasStatus(HttpStatus.UNAUTHORIZED);
+	}
 
-    @Test
-    void meWithoutTokenIsRejected() {
-        assertThat(mvc.get().uri("/api/auth/me"))
-                .hasStatus(HttpStatus.UNAUTHORIZED);
-    }
+	@Test
+	void meWithoutTokenIsRejected() {
+		assertThat(mvc.get().uri("/api/auth/me")).hasStatus(HttpStatus.UNAUTHORIZED);
+	}
 
-    @Test
-    void meWithTokenReturnsCurrentUser() {
-        String token = tokenService.createToken(testUser);
+	@Test
+	void meWithTokenReturnsCurrentUser() {
+		String token = tokenService.createToken(testUser);
 
-        assertThat(mvc.get().uri("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .hasStatusOk()
-                .bodyJson()
-                .extractingPath("$.role").isEqualTo("STAFF");
-    }
+		assertThat(mvc.get().uri("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.role")
+			.isEqualTo("STAFF");
+	}
+
 }

@@ -15,36 +15,42 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class AuthService {
 
-    private final AuthenticationManager authenticationManager;
-    private final UserRepository userRepository;
-    private final TokenService tokenService;
+	private final AuthenticationManager authenticationManager;
 
-    public AuthService(AuthenticationManager authenticationManager, UserRepository userRepository, TokenService tokenService) {
-        this.authenticationManager = authenticationManager;
-        this.userRepository = userRepository;
-        this.tokenService = tokenService;
-    }
+	private final UserRepository userRepository;
 
-    public LoginResponse login(LoginRequest request) {
-        Authentication authenticationRequest = UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password());
-        try {
-            authenticationManager.authenticate(authenticationRequest);
-        } catch (AuthenticationException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
-        }
+	private final TokenService tokenService;
 
-        User user = userRepository.findByUsername(request.username()).orElseThrow();
-        return new LoginResponse(tokenService.createToken(user), UserResponse.from(user));
-    }
+	public AuthService(AuthenticationManager authenticationManager, UserRepository userRepository,
+			TokenService tokenService) {
+		this.authenticationManager = authenticationManager;
+		this.userRepository = userRepository;
+		this.tokenService = tokenService;
+	}
 
-    public UserResponse getCurrentUser(Jwt jwt) {
-        Long userId = Long.valueOf(jwt.getSubject());
-        User user = userRepository.findById(userId).orElse(null);
+	public LoginResponse login(LoginRequest request) {
+		Authentication authenticationRequest = UsernamePasswordAuthenticationToken.unauthenticated(request.username(),
+				request.password());
+		try {
+			authenticationManager.authenticate(authenticationRequest);
+		}
+		catch (AuthenticationException e) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
+		}
 
-        if (user == null || !user.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This account no longer has access");
-        }
+		User user = userRepository.findByUsername(request.username()).orElseThrow();
+		return new LoginResponse(tokenService.createToken(user), UserResponse.from(user));
+	}
 
-        return UserResponse.from(user);
-    }
+	public UserResponse getCurrentUser(Jwt jwt) {
+		Long userId = Long.valueOf(jwt.getSubject());
+		User user = userRepository.findById(userId).orElse(null);
+
+		if (user == null || !user.isEnabled()) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This account no longer has access");
+		}
+
+		return UserResponse.from(user);
+	}
+
 }

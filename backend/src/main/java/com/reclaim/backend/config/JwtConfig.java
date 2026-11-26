@@ -15,17 +15,18 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 public class JwtConfig {
 
-    private static SecretKey secretKey(JwtProperties jwtProperties) {
-        return new SecretKeySpec(jwtProperties.secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-    }
+	private static SecretKey secretKey(JwtProperties jwtProperties) {
+		return new SecretKeySpec(jwtProperties.secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+	}
 
-    @Bean
-    JwtEncoder jwtEncoder(JwtProperties jwtProperties) {
-        return NimbusJwtEncoder.withSecretKey(secretKey(jwtProperties)).build();
-    }
+	@Bean
+	JwtEncoder jwtEncoder(JwtProperties jwtProperties) {
+		return NimbusJwtEncoder.withSecretKey(secretKey(jwtProperties)).build();
+	}
 
-    @Bean
-    JwtDecoder jwtDecoder(JwtProperties jwtProperties) {
-        return NimbusJwtDecoder.withSecretKey(secretKey(jwtProperties)).macAlgorithm(MacAlgorithm.HS256).build();
-    }
+	@Bean
+	JwtDecoder jwtDecoder(JwtProperties jwtProperties) {
+		return NimbusJwtDecoder.withSecretKey(secretKey(jwtProperties)).macAlgorithm(MacAlgorithm.HS256).build();
+	}
+
 }
