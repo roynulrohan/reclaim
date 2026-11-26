@@ -58,6 +58,7 @@ export interface Inquiry {
     claimantContact: string;
     notes: string | null;
     status: InquiryStatus;
+    candidate: FoundItem | null;
     createdAt: string;
 }
 

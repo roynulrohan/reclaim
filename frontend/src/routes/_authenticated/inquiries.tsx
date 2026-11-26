@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { createFileRoute, type SearchSchemaInput } from '@tanstack/react-router';
 import { EllipsisIcon, PlusIcon } from 'lucide-react';
+import { ClearCandidateDialog } from '@/components/inquiries/clear-candidate-dialog';
 import { InquiryDialog } from '@/components/inquiries/inquiry-dialog';
+import { LinkCandidateDialog } from '@/components/inquiries/link-candidate-dialog';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +21,7 @@ const statuses: { label: string; value: InquiryStatus | null }[] = [
     { label: 'Closed', value: 'CLOSED' },
 ];
 
-type OpenDialog = { type: 'add' } | { type: 'edit'; inquiry: Inquiry } | null;
+type OpenDialog = { type: 'add' } | { type: 'edit'; inquiry: Inquiry } | { type: 'link'; inquiry: Inquiry } | { type: 'clear'; inquiry: Inquiry } | null;
 
 const Inquiries = () => {
     const inquiries = Route.useLoaderData();
@@ -69,6 +71,7 @@ const Inquiries = () => {
                                 <TableHead>Claimant</TableHead>
                                 <TableHead>Date lost</TableHead>
                                 <TableHead>Status</TableHead>
+                                <TableHead>Possible match</TableHead>
                                 <TableHead className='w-12'>
                                     <span className='sr-only'>Actions</span>
                                 </TableHead>
@@ -77,7 +80,7 @@ const Inquiries = () => {
                         <TableBody>
                             {inquiries.content.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={5} className='h-24 text-center text-muted-foreground'>
+                                    <TableCell colSpan={6} className='h-24 text-center text-muted-foreground'>
                                         No inquiries found.
                                     </TableCell>
                                 </TableRow>
@@ -90,14 +93,21 @@ const Inquiries = () => {
                                     <TableCell>
                                         {inquiry.status === 'OPEN' ? <Badge variant='secondary'>Open</Badge> : <Badge variant='outline'>Closed</Badge>}
                                     </TableCell>
+                                    <TableCell className='max-w-xs truncate'>{inquiry.candidate?.description ?? '-'}</TableCell>
                                     <TableCell>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger
                                                 render={<Button variant='ghost' size='icon' aria-label={`Actions for ${inquiry.itemDescription}`} />}>
                                                 <EllipsisIcon />
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align='end'>
+                                            <DropdownMenuContent className='w-48' align='end'>
                                                 <DropdownMenuItem onClick={() => setDialog({ type: 'edit', inquiry })}>Edit</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => setDialog({ type: 'link', inquiry })}>Link possible match</DropdownMenuItem>
+                                                {inquiry.candidate && (
+                                                    <DropdownMenuItem onClick={() => setDialog({ type: 'clear', inquiry })}>
+                                                        Clear possible match
+                                                    </DropdownMenuItem>
+                                                )}
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
@@ -126,6 +136,8 @@ const Inquiries = () => {
 
             {dialog?.type === 'add' && <InquiryDialog open onOpenChange={closeDialog} />}
             {dialog?.type === 'edit' && <InquiryDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
+            {dialog?.type === 'link' && <LinkCandidateDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
+            {dialog?.type === 'clear' && <ClearCandidateDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
         </>
     );
 };
