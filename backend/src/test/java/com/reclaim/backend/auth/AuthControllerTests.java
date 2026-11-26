@@ -56,6 +56,16 @@ class AuthControllerTests {
 	}
 
 	@Test
+	void disabledAccountCannotLogIn() {
+		testUser.disable();
+		userRepository.saveAndFlush(testUser);
+
+		assertThat(mvc.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+				{ "username": "test-staff", "password": "correct-password" }
+				""")).hasStatus(HttpStatus.UNAUTHORIZED);
+	}
+
+	@Test
 	void meWithoutTokenIsRejected() {
 		assertThat(mvc.get().uri("/api/auth/me")).hasStatus(HttpStatus.UNAUTHORIZED);
 	}
