@@ -1,5 +1,7 @@
 package com.reclaim.backend.inquiry;
 
+import com.reclaim.backend.founditem.FoundItem;
+import com.reclaim.backend.founditem.FoundItemRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -12,8 +14,11 @@ public class InquiryService {
 
 	private final InquiryRepository inquiryRepository;
 
-	public InquiryService(InquiryRepository inquiryRepository) {
+	private final FoundItemRepository foundItemRepository;
+
+	public InquiryService(InquiryRepository inquiryRepository, FoundItemRepository foundItemRepository) {
 		this.inquiryRepository = inquiryRepository;
+		this.foundItemRepository = foundItemRepository;
 	}
 
 	public Page<Inquiry> searchInquiries(InquiryStatus status, Pageable pageable) {
@@ -39,6 +44,24 @@ public class InquiryService {
 		inquiry.setClaimantName(request.claimantName());
 		inquiry.setClaimantContact(request.claimantContact());
 		inquiry.setNotes(request.notes());
+		return inquiryRepository.save(inquiry);
+	}
+
+	@Transactional
+	public Inquiry linkCandidate(Long inquiryId, Long itemId) {
+		Inquiry inquiry = findInquiry(inquiryId);
+		FoundItem item = foundItemRepository.findById(itemId)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found"));
+
+		inquiry.linkCandidate(item);
+		return inquiryRepository.save(inquiry);
+	}
+
+	@Transactional
+	public Inquiry clearCandidate(Long inquiryId, String note) {
+		Inquiry inquiry = findInquiry(inquiryId);
+
+		inquiry.clearCandidate(note);
 		return inquiryRepository.save(inquiry);
 	}
 

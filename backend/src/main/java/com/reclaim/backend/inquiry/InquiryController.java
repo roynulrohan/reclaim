@@ -43,4 +43,14 @@ public class InquiryController {
 		return InquiryResponse.from(inquiryService.updateInquiry(id, request));
 	}
 
+	@PostMapping("/{id}/link")
+	public InquiryResponse linkCandidate(@PathVariable Long id, @Valid @RequestBody LinkCandidateRequest request) {
+		return InquiryResponse.from(inquiryService.linkCandidate(id, request.itemId()));
+	}
+
+	@PostMapping("/{id}/clear")
+	public InquiryResponse clearCandidate(@PathVariable Long id, @Valid @RequestBody ClearCandidateRequest request) {
+		return InquiryResponse.from(inquiryService.clearCandidate(id, request.note()));
+	}
+
 }

@@ -1,6 +1,13 @@
 package com.reclaim.backend.inquiry;
 
 import com.reclaim.backend.auth.TokenService;
+import com.reclaim.backend.category.Category;
+import com.reclaim.backend.category.CategoryRepository;
+import com.reclaim.backend.founditem.FoundItem;
+import com.reclaim.backend.founditem.FoundItemRepository;
+import com.reclaim.backend.founditem.ItemStatus;
+import com.reclaim.backend.location.Location;
+import com.reclaim.backend.location.LocationRepository;
 import com.reclaim.backend.user.Role;
 import com.reclaim.backend.user.User;
 import com.reclaim.backend.user.UserRepository;
@@ -32,6 +39,15 @@ class InquiryControllerTests {
 	private InquiryRepository inquiryRepository;
 
 	@Autowired
+	private FoundItemRepository foundItemRepository;
+
+	@Autowired
+	private CategoryRepository categoryRepository;
+
+	@Autowired
+	private LocationRepository locationRepository;
+
+	@Autowired
 	private UserRepository userRepository;
 
 	@Autowired
@@ -42,10 +58,16 @@ class InquiryControllerTests {
 
 	private String token;
 
+	private Category category;
+
+	private Location location;
+
 	@BeforeEach
 	void createTestData() {
 		User staff = userRepository.save(new User("test-staff", passwordEncoder.encode("staff-password"), Role.STAFF));
 		token = "Bearer " + tokenService.createToken(staff);
+		category = categoryRepository.save(new Category("test-category"));
+		location = locationRepository.save(new Location("test-location"));
 	}
 
 	@Test
@@ -115,6 +137,79 @@ class InquiryControllerTests {
 			.asArray()
 			.contains("test-phone")
 			.doesNotContain("test-scarf");
+	}
+
+	@Test
+	void linkingSetsCandidateWithoutChangingStatus() {
+		Inquiry inquiry = inquiryRepository
+			.save(new Inquiry("test-black wallet", null, "Test Claimant", "test@example.com", null));
+		FoundItem item = saveItem("test-black wallet");
+
+		assertThat(mvc.post()
+			.uri("/api/inquiries/{id}/link", inquiry.getId())
+			.header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{ "itemId": %d }
+					""".formatted(item.getId()))).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.candidate.description")
+			.isEqualTo("test-black wallet");
+
+		assertThat(inquiryRepository.findById(inquiry.getId())).hasValueSatisfying(saved -> {
+			assertThat(saved.getStatus()).isEqualTo(InquiryStatus.OPEN);
+			assertThat(saved.getCandidate().getStatus()).isEqualTo(ItemStatus.IN_STORAGE);
+		});
+	}
+
+	@Test
+	void linkingAnotherItemReplacesCandidate() {
+		Inquiry inquiry = inquiryRepository
+			.save(new Inquiry("test-black wallet", null, "Test Claimant", "test@example.com", null));
+		inquiry.linkCandidate(saveItem("test-brown wallet"));
+		inquiryRepository.save(inquiry);
+		FoundItem otherItem = saveItem("test-black wallet");
+
+		assertThat(mvc.post()
+			.uri("/api/inquiries/{id}/link", inquiry.getId())
+			.header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{ "itemId": %d }
+					""".formatted(otherItem.getId()))).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.candidate.description")
+			.isEqualTo("test-black wallet");
+	}
+
+	@Test
+	void clearingRemovesCandidateAndKeepsNote() {
+		Inquiry inquiry = inquiryRepository
+			.save(new Inquiry("test-black wallet", null, "Test Claimant", "test@example.com", "Called the claimant"));
+		FoundItem item = saveItem("test-brown wallet");
+		inquiry.linkCandidate(item);
+		inquiryRepository.save(inquiry);
+
+		assertThat(mvc.post()
+			.uri("/api/inquiries/{id}/clear", inquiry.getId())
+			.header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{ "note": "Their wallet is black, not brown" }
+					""")).hasStatusOk();
+
+		assertThat(inquiryRepository.findById(inquiry.getId())).hasValueSatisfying(saved -> {
+			assertThat(saved.getCandidate()).isNull();
+			assertThat(saved.getNotes()).isEqualTo("Called the claimant\nTheir wallet is black, not brown");
+			assertThat(saved.getStatus()).isEqualTo(InquiryStatus.OPEN);
+		});
+		assertThat(foundItemRepository.findById(item.getId()))
+			.hasValueSatisfying(saved -> assertThat(saved.getStatus()).isEqualTo(ItemStatus.IN_STORAGE));
+	}
+
+	private FoundItem saveItem(String description) {
+		return foundItemRepository
+			.save(new FoundItem(description, LocalDate.of(2026, 11, 20), category, location, location));
 	}
 
 }

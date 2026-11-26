@@ -1,5 +1,6 @@
 package com.reclaim.backend.inquiry;
 
+import com.reclaim.backend.founditem.FoundItem;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -30,6 +31,10 @@ public class Inquiry {
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private InquiryStatus status = InquiryStatus.OPEN;
+
+	@ManyToOne
+	@JoinColumn(name = "candidate_item_id")
+	private FoundItem candidate;
 
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)
@@ -75,6 +80,10 @@ public class Inquiry {
 		return status;
 	}
 
+	public FoundItem getCandidate() {
+		return candidate;
+	}
+
 	public Instant getCreatedAt() {
 		return createdAt;
 	}
@@ -97,6 +106,17 @@ public class Inquiry {
 
 	public void setNotes(String notes) {
 		this.notes = notes;
+	}
+
+	public void linkCandidate(FoundItem item) {
+		this.candidate = item;
+	}
+
+	public void clearCandidate(String note) {
+		this.candidate = null;
+		if (note != null && !note.isBlank()) {
+			this.notes = (notes == null || notes.isBlank()) ? note : notes + "\n" + note;
+		}
 	}
 
 	public void close() {
