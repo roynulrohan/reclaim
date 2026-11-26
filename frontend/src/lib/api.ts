@@ -48,6 +48,19 @@ export interface FoundItem {
     createdAt: string;
 }
 
+export type InquiryStatus = 'OPEN' | 'CLOSED';
+
+export interface Inquiry {
+    id: number;
+    itemDescription: string;
+    dateLost: string | null;
+    claimantName: string;
+    claimantContact: string;
+    notes: string | null;
+    status: InquiryStatus;
+    createdAt: string;
+}
+
 export function errorMessage(error: unknown) {
     if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
         return error.response.data.detail;
