@@ -64,4 +64,20 @@ public class User {
 		return createdAt;
 	}
 
+	public void setUsername(String username) {
+		this.username = username;
+	}
+
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	public void disable() {
+		this.enabled = false;
+	}
+
 }

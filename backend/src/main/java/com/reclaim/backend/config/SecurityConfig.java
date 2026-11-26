@@ -28,14 +28,15 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.cors(Customizer.withDefaults())
-			// Tokens are sent in the Authorization header, not cookies, so CSRF doesn't
-			// apply
+			// We use JWTs instead of cookies, so CSRF protection isn't needed
 			.csrf(csrf -> csrf.disable())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR)
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/login")
 				.permitAll()
+				.requestMatchers("/api/users/**")
+				.hasRole("ADMIN")
 				.anyRequest()
 				.authenticated())
 			.oauth2ResourceServer(
