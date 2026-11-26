@@ -128,4 +128,92 @@ class FoundItemControllerTests {
 			.isEqualTo("test-storage-room");
 	}
 
+	@Test
+	void searchFiltersByCategory() {
+		Category otherCategory = categoryRepository.save(new Category("test-other-category"));
+		saveItem("test-phone", LocalDate.of(2026, 11, 1), category, location);
+		saveItem("test-scarf", LocalDate.of(2026, 11, 1), otherCategory, location);
+
+		assertThat(mvc.get()
+			.uri("/api/found-items")
+			.param("categoryId", category.getId().toString())
+			.header(HttpHeaders.AUTHORIZATION, token)).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.content[*].description")
+			.asArray()
+			.contains("test-phone")
+			.doesNotContain("test-scarf");
+	}
+
+	@Test
+	void searchFiltersByLocation() {
+		Location otherLocation = locationRepository.save(new Location("test-other-location"));
+		saveItem("test-phone", LocalDate.of(2026, 11, 1), category, location);
+		saveItem("test-scarf", LocalDate.of(2026, 11, 1), category, otherLocation);
+
+		assertThat(mvc.get()
+			.uri("/api/found-items")
+			.param("locationId", location.getId().toString())
+			.header(HttpHeaders.AUTHORIZATION, token)).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.content[*].description")
+			.asArray()
+			.contains("test-phone")
+			.doesNotContain("test-scarf");
+	}
+
+	@Test
+	void searchFiltersByDate() {
+		saveItem("test-phone", LocalDate.of(2001, 1, 15), category, location);
+		saveItem("test-scarf", LocalDate.of(2001, 2, 15), category, location);
+
+		assertThat(mvc.get()
+			.uri("/api/found-items")
+			.param("dateFrom", "2001-01-01")
+			.param("dateTo", "2001-01-31")
+			.header(HttpHeaders.AUTHORIZATION, token)).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.content[*].description")
+			.asArray()
+			.contains("test-phone")
+			.doesNotContain("test-scarf");
+	}
+
+	@Test
+	void searchFiltersByDescription() {
+		saveItem("test-blue umbrella", LocalDate.of(2026, 11, 1), category, location);
+		saveItem("test-red umbrella", LocalDate.of(2026, 11, 1), category, location);
+
+		assertThat(mvc.get()
+			.uri("/api/found-items")
+			.param("description", "Test-Blue Umbrella")
+			.header(HttpHeaders.AUTHORIZATION, token)).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.content[*].description")
+			.asArray()
+			.contains("test-blue umbrella")
+			.doesNotContain("test-red umbrella");
+	}
+
+	@Test
+	void searchFiltersByStatus() {
+		FoundItem returned = saveItem("test-phone", LocalDate.of(2026, 11, 1), category, location);
+		saveItem("test-scarf", LocalDate.of(2026, 11, 1), category, location);
+		returned.markReturned();
+		foundItemRepository.save(returned);
+
+		assertThat(
+				mvc.get().uri("/api/found-items").param("status", "RETURNED").header(HttpHeaders.AUTHORIZATION, token))
+			.hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.content[*].description")
+			.asArray()
+			.contains("test-phone")
+			.doesNotContain("test-scarf");
+	}
+
+	private FoundItem saveItem(String description, LocalDate dateFound, Category category, Location foundLocation) {
+		return foundItemRepository.save(new FoundItem(description, dateFound, category, foundLocation, storageRoom));
+	}
+
 }
