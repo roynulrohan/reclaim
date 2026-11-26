@@ -35,6 +35,19 @@ export interface Location {
     name: string;
 }
 
+export type ItemStatus = 'IN_STORAGE' | 'RETURNED';
+
+export interface FoundItem {
+    id: number;
+    description: string;
+    dateFound: string;
+    status: ItemStatus;
+    category: Category;
+    foundLocation: Location;
+    storageLocation: Location;
+    createdAt: string;
+}
+
 export function errorMessage(error: unknown) {
     if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
         return error.response.data.detail;
