@@ -34,7 +34,7 @@ export function LoginForm({
         <div className={cn('flex flex-col gap-6', className)} {...props}>
             <Card>
                 <CardHeader>
-                    <CardTitle>Login to your account</CardTitle>
+                    <CardTitle>Log in to your account</CardTitle>
                     <CardDescription>Enter your username and password to continue</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -51,7 +51,7 @@ export function LoginForm({
                             {error && <FieldError>{error}</FieldError>}
                             <Field>
                                 <Button type='submit' disabled={isPending}>
-                                    {isPending ? 'Logging in...' : 'Login'}
+                                    {isPending ? 'Logging in...' : 'Log in'}
                                 </Button>
                             </Field>
                         </FieldGroup>
