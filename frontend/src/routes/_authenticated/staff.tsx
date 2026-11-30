@@ -58,7 +58,11 @@ const StaffAccounts = () => {
                                     <TableCell className='font-medium'>{account.username}</TableCell>
                                     <TableCell>{account.role === 'ADMIN' ? 'Admin' : 'Staff'}</TableCell>
                                     <TableCell>
-                                        {account.enabled ? <Badge variant='secondary'>Active</Badge> : <Badge variant='destructive'>Disabled</Badge>}
+                                        {account.enabled ? (
+                                            <Badge className='bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300'>Active</Badge>
+                                        ) : (
+                                            <Badge className='bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'>Disabled</Badge>
+                                        )}
                                     </TableCell>
                                     <TableCell>{new Date(account.createdAt).toLocaleDateString('en-CA')}</TableCell>
                                     <TableCell>

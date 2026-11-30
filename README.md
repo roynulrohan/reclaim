@@ -314,7 +314,7 @@ These are the docs and examples this project follows.
 - [TanStack Router: Data mutations](https://tanstack.com/router/latest/docs/framework/react/guide/data-mutations)
 - [shadcn/ui: Vite installation](https://ui.shadcn.com/docs/installation/vite)
 - [shadcn/ui: Dark mode with Vite](https://ui.shadcn.com/docs/dark-mode/vite)
-- [shadcn/ui: Table](https://ui.shadcn.com/docs/components/base/table) and [Select](https://ui.shadcn.com/docs/components/base/select)
+- [shadcn/ui: Table](https://ui.shadcn.com/docs/components/base/table), [Select](https://ui.shadcn.com/docs/components/base/select) and [Badge](https://ui.shadcn.com/docs/components/base/badge)
 - [shadcn/ui blocks](https://ui.shadcn.com/blocks) (login-01, sidebar-07)
 - [shadcn-admin](https://github.com/satnaing/shadcn-admin) (layout and structure)
 - [Base UI](https://base-ui.com/)

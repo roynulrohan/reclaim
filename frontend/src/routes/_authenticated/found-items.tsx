@@ -84,9 +84,9 @@ const FoundItems = () => {
                                     <TableCell>{item.dateFound}</TableCell>
                                     <TableCell>
                                         {item.status === 'IN_STORAGE' ? (
-                                            <Badge variant='secondary'>In storage</Badge>
+                                            <Badge className='bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'>In storage</Badge>
                                         ) : (
-                                            <Badge variant='outline'>Returned</Badge>
+                                            <Badge className='bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300'>Returned</Badge>
                                         )}
                                     </TableCell>
                                     <TableCell>

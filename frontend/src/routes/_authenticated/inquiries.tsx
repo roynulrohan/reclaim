@@ -91,7 +91,11 @@ const Inquiries = () => {
                                     <TableCell>{inquiry.claimantName}</TableCell>
                                     <TableCell>{inquiry.dateLost ?? '-'}</TableCell>
                                     <TableCell>
-                                        {inquiry.status === 'OPEN' ? <Badge variant='secondary'>Open</Badge> : <Badge variant='outline'>Closed</Badge>}
+                                        {inquiry.status === 'OPEN' ? (
+                                            <Badge className='bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'>Open</Badge>
+                                        ) : (
+                                            <Badge variant='secondary'>Closed</Badge>
+                                        )}
                                     </TableCell>
                                     <TableCell className='max-w-xs truncate'>{inquiry.candidate?.description ?? '-'}</TableCell>
                                     <TableCell>
