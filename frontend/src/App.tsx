@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { AuthProvider, useAuth } from './auth';
+import { ThemeProvider } from './components/theme-provider';
 import { TooltipProvider } from './components/ui/tooltip';
 
 // Import the generated route tree
@@ -32,9 +33,11 @@ const InnerApp = () => {
 };
 
 export const App = () => (
-    <AuthProvider>
-        <TooltipProvider>
-            <InnerApp />
-        </TooltipProvider>
-    </AuthProvider>
+    <ThemeProvider defaultTheme='dark' storageKey='vite-ui-theme'>
+        <AuthProvider>
+            <TooltipProvider>
+                <InnerApp />
+            </TooltipProvider>
+        </AuthProvider>
+    </ThemeProvider>
 );

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { ModeToggle } from '@/components/mode-toggle';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -20,6 +21,9 @@ export function PageHeader({ title }: { title: string }) {
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
+            </div>
+            <div className='ml-auto px-4'>
+                <ModeToggle />
             </div>
         </header>
     );

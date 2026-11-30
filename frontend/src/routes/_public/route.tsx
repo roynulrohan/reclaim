@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
 import { useAuth } from '@/auth';
+import { ModeToggle } from '@/components/mode-toggle';
 import { ProfileDropdown } from '@/components/profile-dropdown';
 import { buttonVariants } from '@/components/ui/button';
 
@@ -22,6 +23,7 @@ const PublicLayout = () => {
                         <Link to='/about' className={navLinkClass}>
                             About
                         </Link>
+                        <ModeToggle />
                         {isAuthenticated ? (
                             <>
                                 <Link to='/found-items' className={buttonVariants({ size: 'sm', className: 'mx-2' })}>

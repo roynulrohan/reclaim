@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { cn } from 'cn';
 import { buttonVariants } from '@/components/ui/button';
 
 const Index = () => {
@@ -11,7 +12,7 @@ const Index = () => {
                 <Link to='/login' className={buttonVariants({ size: 'lg' })}>
                     Staff log in
                 </Link>
-                <Link to='/about' className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                <Link to='/about' className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
                     About
                 </Link>
             </div>
