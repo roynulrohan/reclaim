@@ -91,6 +91,27 @@ class UserControllerTests {
 	}
 
 	@Test
+	void adminCanEnableDisabledAccount() {
+		staff.disable();
+		userRepository.save(staff);
+
+		assertThat(mvc.post()
+			.uri("/api/users/{id}/enable", staff.getId())
+			.header(HttpHeaders.AUTHORIZATION, bearer(admin))).hasStatus(HttpStatus.NO_CONTENT);
+
+		assertThat(mvc.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+				{ "username": "test-staff", "password": "staff-password" }
+				""")).hasStatusOk();
+	}
+
+	@Test
+	void staffCannotEnableAccount() {
+		assertThat(mvc.post()
+			.uri("/api/users/{id}/enable", staff.getId())
+			.header(HttpHeaders.AUTHORIZATION, bearer(staff))).hasStatus(HttpStatus.FORBIDDEN);
+	}
+
+	@Test
 	void staffCannotManageAccounts() {
 		assertThat(mvc.get().uri("/api/users").header(HttpHeaders.AUTHORIZATION, bearer(staff)))
 			.hasStatus(HttpStatus.FORBIDDEN);

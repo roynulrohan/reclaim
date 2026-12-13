@@ -66,6 +66,14 @@ public class UserService {
 		userRepository.save(user);
 	}
 
+	@Transactional
+	public void enableUser(Long id) {
+		User user = findUser(id);
+
+		user.enable();
+		userRepository.save(user);
+	}
+
 	private User findUser(Long id) {
 		return userRepository.findById(id)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));

@@ -49,4 +49,10 @@ public class UserController {
 		userService.disableUser(id, Long.valueOf(jwt.getSubject()));
 	}
 
+	@PostMapping("/{id}/enable")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void enableUser(@PathVariable Long id) {
+		userService.enableUser(id);
+	}
+
 }
