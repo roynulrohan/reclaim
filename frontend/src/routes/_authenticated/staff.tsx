@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createFileRoute, redirect, type SearchSchemaInput } from '@tanstack/react-router';
+import { createFileRoute, redirect, useRouter, type SearchSchemaInput } from '@tanstack/react-router';
 import { EllipsisIcon, PlusIcon } from 'lucide-react';
 import { useAuth, type User } from '@/auth';
 import { PageHeader } from '@/components/layout/page-header';
@@ -19,6 +19,7 @@ const StaffAccounts = () => {
     const accounts = Route.useLoaderData();
     const { page } = Route.useSearch();
     const navigate = Route.useNavigate();
+    const router = useRouter();
     const { user } = useAuth();
     const [dialog, setDialog] = useState<OpenDialog>(null);
 
@@ -26,6 +27,11 @@ const StaffAccounts = () => {
         if (!open) {
             setDialog(null);
         }
+    };
+
+    const enableAccount = async (account: User) => {
+        await api.post(`/api/users/${account.id}/enable`);
+        await router.invalidate();
     };
 
     return (
@@ -77,6 +83,7 @@ const StaffAccounts = () => {
                                                         Disable
                                                     </DropdownMenuItem>
                                                 )}
+                                                {!account.enabled && <DropdownMenuItem onClick={() => enableAccount(account)}>Enable</DropdownMenuItem>}
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
