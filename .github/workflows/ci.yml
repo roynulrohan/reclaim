@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: reclaim
+          POSTGRES_USER: reclaim
+          POSTGRES_PASSWORD: reclaim
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    # Only for the throwaway CI database
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/reclaim
+      DB_USERNAME: reclaim
+      DB_PASSWORD: reclaim
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+      ADMIN_USERNAME: ci-admin
+      ADMIN_PASSWORD: ci-admin-password
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build and test with Maven
+        run: ./mvnw -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the backend image
+        run: docker build -t reclaim-backend ./backend
+      - name: Build the frontend image
+        run: docker build -t reclaim-frontend ./frontend
