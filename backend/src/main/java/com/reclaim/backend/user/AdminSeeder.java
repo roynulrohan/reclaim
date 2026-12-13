@@ -33,7 +33,7 @@ public class AdminSeeder implements ApplicationRunner {
 
 		if (!StringUtils.hasText(admin.username()) || !StringUtils.hasText(admin.password())) {
 			throw new IllegalStateException(
-					"There are no users yet. Set ADMIN_USERNAME and ADMIN_PASSWORD in backend/.env to create the first admin.");
+					"There are no users yet. Set ADMIN_USERNAME and ADMIN_PASSWORD to create the first admin.");
 		}
 
 		userRepository.save(new User(admin.username(), passwordEncoder.encode(admin.password()), Role.ADMIN));
