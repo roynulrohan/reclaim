@@ -207,6 +207,57 @@ class InquiryControllerTests {
 			.hasValueSatisfying(saved -> assertThat(saved.getStatus()).isEqualTo(ItemStatus.IN_STORAGE));
 	}
 
+	@Test
+	void linkingReturnedItemIsRejected() {
+		Inquiry inquiry = inquiryRepository
+			.save(new Inquiry("test-black wallet", null, "Test Claimant", "test@example.com", null));
+		FoundItem item = saveItem("test-black wallet");
+		item.markReturned();
+		foundItemRepository.save(item);
+
+		assertThat(mvc.post()
+			.uri("/api/inquiries/{id}/link", inquiry.getId())
+			.header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{ "itemId": %d }
+					""".formatted(item.getId()))).hasStatus(HttpStatus.CONFLICT);
+	}
+
+	@Test
+	void linkingToClosedInquiryIsRejected() {
+		Inquiry inquiry = inquiryRepository
+			.save(new Inquiry("test-black wallet", null, "Test Claimant", "test@example.com", null));
+		inquiry.close();
+		inquiryRepository.save(inquiry);
+		FoundItem item = saveItem("test-black wallet");
+
+		assertThat(mvc.post()
+			.uri("/api/inquiries/{id}/link", inquiry.getId())
+			.header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{ "itemId": %d }
+					""".formatted(item.getId()))).hasStatus(HttpStatus.CONFLICT);
+	}
+
+	@Test
+	void clearingClosedInquiryIsRejected() {
+		Inquiry inquiry = inquiryRepository
+			.save(new Inquiry("test-black wallet", null, "Test Claimant", "test@example.com", null));
+		inquiry.linkCandidate(saveItem("test-black wallet"));
+		inquiry.close();
+		inquiryRepository.save(inquiry);
+
+		assertThat(mvc.post()
+			.uri("/api/inquiries/{id}/clear", inquiry.getId())
+			.header(HttpHeaders.AUTHORIZATION, token)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{ "note": "" }
+					""")).hasStatus(HttpStatus.CONFLICT);
+	}
+
 	private FoundItem saveItem(String description) {
 		return foundItemRepository
 			.save(new FoundItem(description, LocalDate.of(2026, 11, 20), category, location, location));
