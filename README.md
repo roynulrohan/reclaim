@@ -29,6 +29,47 @@ After Sprint 4, logged-in staff can:
 
 Admins can also create, edit and disable staff accounts, and enable a disabled account again.
 
+## Run with Docker
+
+The quickest way to run Reclaim is with Docker. One command starts the database, the backend and the frontend together, so you don't need Java, Node.js or PostgreSQL on your computer.
+
+You need [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and the code. Get the code with `git clone https://github.com/roynulrohan/reclaim.git`, or download the ZIP and unzip it.
+
+In the `reclaim` folder, make a copy of `.env.example` named `.env`:
+
+```bash
+cp .env.example .env
+```
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and fill in your values:
+
+| Variable | What to put |
+| --- | --- |
+| `POSTGRES_DB` / `POSTGRES_USER` | Leave as `reclaim` |
+| `POSTGRES_PASSWORD` | A password for the database. Docker sets it up for you |
+| `JWT_SECRET` | Random text, at least 32 characters (step 3 under Getting started shows how to generate one) |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | The first admin account, created on the first start |
+
+Then, with Docker Desktop running, build and start everything:
+
+```bash
+docker compose up --build
+```
+
+The first build downloads a lot, so it takes a few minutes. When it's done, open <http://localhost:3000>, click **Log in** and use the admin username and password from `.env`.
+
+To stop Reclaim, press Ctrl+C in that terminal, or run `docker compose down` in the `reclaim` folder. The data is kept in a Docker volume, so it's still there the next time you start. `docker compose down -v` also deletes the volume, and with it all the data.
+
+This runs on plain HTTP. On a real server, the organization's own web server or reverse proxy should sit in front of Reclaim and provide HTTPS. There, also set `CORS_ALLOWED_ORIGINS` in `.env` to the address people use to open Reclaim.
+
+To work on the code, use the setup below instead. It runs the frontend and backend on their own so your changes show up right away.
+
 ## What you need
 
 Install these first:
