@@ -2,6 +2,7 @@ package com.reclaim.backend.inquiry;
 
 import com.reclaim.backend.founditem.FoundItem;
 import com.reclaim.backend.founditem.FoundItemRepository;
+import com.reclaim.backend.founditem.ItemStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -53,6 +54,13 @@ public class InquiryService {
 		FoundItem item = foundItemRepository.findById(itemId)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found"));
 
+		if (inquiry.getStatus() == InquiryStatus.CLOSED) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This inquiry is closed");
+		}
+		if (item.getStatus() != ItemStatus.IN_STORAGE) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This item has already been returned");
+		}
+
 		inquiry.linkCandidate(item);
 		return inquiryRepository.save(inquiry);
 	}
@@ -60,6 +68,10 @@ public class InquiryService {
 	@Transactional
 	public Inquiry clearCandidate(Long inquiryId, String note) {
 		Inquiry inquiry = findInquiry(inquiryId);
+
+		if (inquiry.getStatus() == InquiryStatus.CLOSED) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This inquiry is closed");
+		}
 
 		inquiry.clearCandidate(note);
 		return inquiryRepository.save(inquiry);
