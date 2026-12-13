@@ -62,6 +62,17 @@ export interface Inquiry {
     createdAt: string;
 }
 
+export interface ReturnRecord {
+    id: number;
+    itemId: number;
+    itemDescription: string;
+    inquiryId: number;
+    claimantName: string;
+    completedBy: string;
+    verificationNotes: string;
+    returnedAt: string;
+}
+
 export function errorMessage(error: unknown) {
     if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
         return error.response.data.detail;

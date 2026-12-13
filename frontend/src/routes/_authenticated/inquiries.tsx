@@ -4,6 +4,7 @@ import { EllipsisIcon, PlusIcon } from 'lucide-react';
 import { ClearCandidateDialog } from '@/components/inquiries/clear-candidate-dialog';
 import { InquiryDialog } from '@/components/inquiries/inquiry-dialog';
 import { LinkCandidateDialog } from '@/components/inquiries/link-candidate-dialog';
+import { RecordReturnDialog } from '@/components/inquiries/record-return-dialog';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,13 @@ const statuses: { label: string; value: InquiryStatus | null }[] = [
     { label: 'Closed', value: 'CLOSED' },
 ];
 
-type OpenDialog = { type: 'add' } | { type: 'edit'; inquiry: Inquiry } | { type: 'link'; inquiry: Inquiry } | { type: 'clear'; inquiry: Inquiry } | null;
+type OpenDialog =
+    | { type: 'add' }
+    | { type: 'edit'; inquiry: Inquiry }
+    | { type: 'link'; inquiry: Inquiry }
+    | { type: 'clear'; inquiry: Inquiry }
+    | { type: 'return'; inquiry: Inquiry }
+    | null;
 
 const Inquiries = () => {
     const inquiries = Route.useLoaderData();
@@ -106,11 +113,22 @@ const Inquiries = () => {
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent className='w-48' align='end'>
                                                 <DropdownMenuItem onClick={() => setDialog({ type: 'edit', inquiry })}>Edit</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => setDialog({ type: 'link', inquiry })}>Link possible match</DropdownMenuItem>
-                                                {inquiry.candidate && (
-                                                    <DropdownMenuItem onClick={() => setDialog({ type: 'clear', inquiry })}>
-                                                        Clear possible match
-                                                    </DropdownMenuItem>
+                                                {inquiry.status === 'OPEN' && (
+                                                    <>
+                                                        <DropdownMenuItem onClick={() => setDialog({ type: 'link', inquiry })}>
+                                                            Link possible match
+                                                        </DropdownMenuItem>
+                                                        {inquiry.candidate && (
+                                                            <>
+                                                                <DropdownMenuItem onClick={() => setDialog({ type: 'clear', inquiry })}>
+                                                                    Clear possible match
+                                                                </DropdownMenuItem>
+                                                                <DropdownMenuItem onClick={() => setDialog({ type: 'return', inquiry })}>
+                                                                    Record return
+                                                                </DropdownMenuItem>
+                                                            </>
+                                                        )}
+                                                    </>
                                                 )}
                                             </DropdownMenuContent>
                                         </DropdownMenu>
@@ -142,6 +160,7 @@ const Inquiries = () => {
             {dialog?.type === 'edit' && <InquiryDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
             {dialog?.type === 'link' && <LinkCandidateDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
             {dialog?.type === 'clear' && <ClearCandidateDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
+            {dialog?.type === 'return' && <RecordReturnDialog inquiry={dialog.inquiry} open onOpenChange={closeDialog} />}
         </>
     );
 };

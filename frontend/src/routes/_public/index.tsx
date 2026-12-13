@@ -22,6 +22,10 @@ const features = [
         title: 'Link a possible match',
         description: 'From an inquiry, search the items in storage and link the one that looks like theirs.',
     },
+    {
+        title: 'Record a return',
+        description: 'Once the claimant proves the item is theirs, note how they proved it and hand it back.',
+    },
 ];
 
 const Index = () => {
