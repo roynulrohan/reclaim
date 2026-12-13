@@ -14,6 +14,18 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+// Send the user back to the login page when their token expires (the /api/auth requests handle their own errors)
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401 && !error.config?.url?.startsWith('/api/auth/')) {
+            localStorage.removeItem(TOKEN_KEY);
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
+    }
+);
+
 // Matches Spring Data's PagedModel
 export interface Page<T> {
     content: T[];
