@@ -325,6 +325,10 @@ Make sure the backend is running and `frontend/.env` exists.
 **`Port 8080 was already in use`**
 Another copy of the backend is already running. Stop it first.
 
+## Feedback and support
+
+If you find a bug or have an idea for Reclaim, open an issue on the [Issues page](https://github.com/roynulrohan/reclaim/issues). For a bug, say what you did, what you expected and what happened instead.
+
 ## References
 
 These are the docs and examples this project follows.
