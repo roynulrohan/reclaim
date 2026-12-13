@@ -10,7 +10,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 
-Reclaim is an internal lost and found system for organizations like schools, hotels and businesses. Staff log found items, record lost-item inquiries and match the two. Tracking returns is planned for Sprint 4.
+Reclaim is an internal lost and found system for organizations like schools, hotels and businesses. Staff log found items, record lost-item inquiries, match the two and record the return when the owner picks the item up.
 
 The repo has two parts:
 
@@ -19,16 +19,15 @@ The repo has two parts:
 
 ## What it does so far
 
-After Sprint 3, logged-in staff can:
+After Sprint 4, logged-in staff can:
 
 - add and rename categories and locations (under Settings in the sidebar)
 - record found items and search them by description, category, location found, date found and status
 - record inquiries from people who lost something, and filter them by status
 - link a found item to an inquiry as a possible match, or clear the match with a note
+- record a return once the claimant proves the item is theirs, with a note on how they proved it. This closes the inquiry, marks the item Returned and adds it to the Returns page
 
-Admins can also create, edit and disable staff accounts.
-
-Still to come: recording returns (the Returns page is a placeholder for now) and deploying the app.
+Admins can also create, edit and disable staff accounts, and enable a disabled account again.
 
 ## What you need
 
@@ -171,6 +170,7 @@ backend/src/main/
 │   ├── founditem/   found items and the search filters
 │   ├── inquiry/     lost-item inquiries and possible matches
 │   ├── location/    places where items are found or stored
+│   ├── returnrecord/  returns of found items to their owners
 │   └── user/        staff accounts and first-admin setup
 └── resources/
     ├── application.properties
@@ -186,7 +186,7 @@ frontend/src/
 └── auth.tsx         who is logged in
 ```
 
-The `category`, `founditem`, `inquiry`, `location` and `user` packages each have an entity, a repository, a service, a controller, and request and response records.
+The `category`, `founditem`, `inquiry`, `location`, `returnrecord` and `user` packages each have an entity, a repository, a service, a controller, and request and response records.
 
 ### Logging in
 
@@ -220,7 +220,7 @@ TanStack Router builds `src/routeTree.gen.ts` from these files automatically whi
 
 To add a page for logged-in users, create a file in `_authenticated/` and add it to the sidebar list in `components/layout/nav-main.tsx`.
 
-The staff data pages (found items, inquiries, categories, locations and staff) load their data in the route's `loader`. On the paged pages, the page number and filters are kept in the URL search params. After a dialog saves something, it calls `router.invalidate()` so the page loads the new data.
+The staff data pages (found items, inquiries, returns, categories, locations and staff) load their data in the route's `loader`. On the paged pages, the page number and filters are kept in the URL search params. After a dialog saves something, it calls `router.invalidate()` so the page loads the new data.
 
 ### API endpoints
 
@@ -234,6 +234,7 @@ Every endpoint except login needs the token in an `Authorization: Bearer <token>
 | POST | `/api/users` | Admin | Creates a staff account |
 | PUT | `/api/users/{id}` | Admin | Changes the username, role or password (not your own role) |
 | POST | `/api/users/{id}/disable` | Admin | Disables an account (not your own) |
+| POST | `/api/users/{id}/enable` | Admin | Enables a disabled account again |
 | GET | `/api/categories` | Staff | Lists categories |
 | POST | `/api/categories` | Staff | Adds a category |
 | PUT | `/api/categories/{id}` | Staff | Renames a category |
@@ -246,14 +247,16 @@ Every endpoint except login needs the token in an `Authorization: Bearer <token>
 | GET | `/api/inquiries` | Staff | Lists inquiries, newest first (paged). Filter: `status` |
 | POST | `/api/inquiries` | Staff | Records an inquiry |
 | PUT | `/api/inquiries/{id}` | Staff | Updates an inquiry |
-| POST | `/api/inquiries/{id}/link` | Staff | Links a found item as the possible match, with `{ "itemId": 1 }` |
+| POST | `/api/inquiries/{id}/link` | Staff | Links a found item as the possible match, with `{ "itemId": 1 }`. Only for Open inquiries and items still in storage |
 | POST | `/api/inquiries/{id}/clear` | Staff | Removes the possible match. Send `{}` without a note, or `{ "note": "..." }` to add one |
+| GET | `/api/returns` | Staff | Lists returns, newest first (paged) |
+| POST | `/api/returns` | Staff | Records a return for an Open inquiry with a linked match, with `{ "inquiryId": 1, "verificationNotes": "..." }` |
 
 Paged lists take `page` (starting at 0), `size` and `sort` in the query string, and return the rows in `content` with the totals in `page`.
 
 ### Database changes
 
-Tables are managed by Flyway using the SQL files in `backend/src/main/resources/db/migration/`. To change the database, add a new file with the next number, like `V8__create_returns.sql`.
+Tables are managed by Flyway using the SQL files in `backend/src/main/resources/db/migration/`. To change the database, add a new file with the next number. The last one is `V8__create_return_records.sql`, so the next starts with `V9__`.
 
 > [!WARNING]
 > Never edit a migration that has already run, not even to reformat it. The backend will refuse to start. Always add a new file instead.
@@ -321,3 +324,14 @@ These are the docs and examples this project follows.
 - [Tailwind CSS](https://tailwindcss.com/docs)
 - [axios: Instance and interceptors](https://axios-http.com/docs/interceptors)
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter) and [Prettier](https://prettier.io/docs/)
+
+**Docker and CI**
+
+- [Docker: Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)
+- [Docker Compose file reference](https://docs.docker.com/reference/compose-file/services/)
+- [Docker Compose: Control startup order](https://docs.docker.com/compose/how-tos/startup-order/) (waiting for the database health check)
+- Docker Hub image pages: [postgres](https://hub.docker.com/_/postgres), [eclipse-temurin](https://hub.docker.com/_/eclipse-temurin) and [nginx](https://hub.docker.com/_/nginx)
+- [nginx: proxy_pass](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass)
+- [GitHub Actions: Building and testing Java with Maven](https://docs.github.com/en/actions/tutorials/build-and-test-code/java-with-maven)
+- [GitHub Actions: Building and testing Node.js](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs)
+- [GitHub Actions: Creating PostgreSQL service containers](https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers)
