@@ -32,6 +32,8 @@ interface FoundItemFiltersProps {
     categories: Category[];
     locations: Location[];
     onClear: () => void;
+    onSearch: () => void;
+    autoFocus: boolean;
 }
 
 interface FilterSelectProps {
@@ -63,7 +65,7 @@ function FilterSelect({ name, label, items, defaultValue }: FilterSelectProps) {
     );
 }
 
-export function FoundItemFilters({ filters, categories, locations, onClear }: FoundItemFiltersProps) {
+export function FoundItemFilters({ filters, categories, locations, onClear, onSearch, autoFocus }: FoundItemFiltersProps) {
     const navigate = useNavigate({ from: '/found-items' });
 
     const categoryItems = [{ label: 'All categories', value: null }, ...categories.map((category) => ({ label: category.name, value: String(category.id) }))];
@@ -72,6 +74,7 @@ export function FoundItemFilters({ filters, categories, locations, onClear }: Fo
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        onSearch();
         navigate({
             search: {
                 description: String(form.get('description')).trim() || undefined,
@@ -88,7 +91,7 @@ export function FoundItemFilters({ filters, categories, locations, onClear }: Fo
         <form onSubmit={handleSubmit} className='grid gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3'>
             <Field>
                 <FieldLabel htmlFor='filter-description'>Description</FieldLabel>
-                <Input id='filter-description' name='description' defaultValue={filters.description} placeholder='e.g. wallet' />
+                <Input id='filter-description' name='description' defaultValue={filters.description} placeholder='e.g. wallet' autoFocus={autoFocus} />
             </Field>
             <FilterSelect name='categoryId' label='Category' items={categoryItems} defaultValue={filters.categoryId} />
             <FilterSelect name='locationId' label='Found at' items={locationItems} defaultValue={filters.locationId} />

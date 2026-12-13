@@ -20,9 +20,11 @@ const FoundItems = () => {
     const navigate = Route.useNavigate();
     const [dialog, setDialog] = useState<OpenDialog>(null);
     const [resetCount, setResetCount] = useState(0);
+    const [hasSearched, setHasSearched] = useState(false);
 
     const clearFilters = () => {
         setResetCount((count) => count + 1);
+        setHasSearched(true);
         navigate({ search: {} });
     };
 
@@ -43,13 +45,15 @@ const FoundItems = () => {
                     </Button>
                 </div>
 
-                {/* A new key resets the form */}
+                {/* A new key resets the form, so focus the description again after a search or clear */}
                 <FoundItemFilters
                     key={`${resetCount}-${JSON.stringify(filters)}`}
                     filters={filters}
                     categories={categories}
                     locations={locations}
                     onClear={clearFilters}
+                    onSearch={() => setHasSearched(true)}
+                    autoFocus={hasSearched}
                 />
 
                 <div className='rounded-lg border'>
